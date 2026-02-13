@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chess 2</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="/socket.io/socket.io.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Home Screen -->
+      <div id="homeScreen" class="home-screen">
+        <h1 class="game-title">Chess 2</h1>
+        <p class="game-subtitle">This Time it's Serious</p>
+        <button id="hostGameBtn" class="main-menu-button">Host</button>
+        <button id="joinGameBtn" class="main-menu-button">Join</button>
+        <button id="startGameBtn" class="main-menu-button">Start Game</button>
+      </div>
+
+      <!-- Piece Selection Screen -->
+      <div id="pieceSelectionScreen" class="piece-selection-screen hidden">
+        <div class="selection-header">
+          <h2>Choose Your Army</h2>
+          <button id="backToHomeBtn" class="home-button">Back</button>
+        </div>
+        <div class="points-display">
+          <span class="points-label">Points Remaining:</span>
+          <span id="pointsRemaining" class="points-value">39</span>
+        </div>
+
+        <div class="piece-shop">
+          <div class="piece-category">
+            <h3>Pawns (1 point each)</h3>
+            <div class="piece-item">
+              <div class="piece-info">
+                <span class="piece-symbol">♙</span>
+                <span class="piece-name">Pawn</span>
+                <span class="piece-cost">1 pt</span>
+              </div>
+              <div class="piece-controls">
+                <button
+                  class="quantity-btn"
+                  data-piece="pawn"
+                  data-action="decrease"
+                >
+                  -
+                </button>
+                <input
+                  type="number"
+                  class="quantity-input"
+                  id="pawn-input"
+                  data-piece="pawn"
+                  min="0"
+                  max="31"
+                  value="0"
+                />
+                <button
+                  class="quantity-btn"
+                  data-piece="pawn"
+                  data-action="increase"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="piece-category">
+            <h3>Minor Pieces (3 points each)</h3>
+            <div class="piece-item">
+              <div class="piece-info">
+                <span class="piece-symbol">♗</span>
+                <span class="piece-name">Bishop</span>
+                <span class="piece-cost">3 pts</span>
+              </div>
+              <div class="piece-controls">
+                <button
+                  class="quantity-btn"
+                  data-piece="bishop"
+                  data-action="decrease"
+                >
+                  -
+                </button>
+                <input
+                  type="number"
+                  class="quantity-input"
+                  id="bishop-input"
+                  data-piece="bishop"
+                  min="0"
+                  max="31"
+                  value="0"
+                />
+                <button
+                  class="quantity-btn"
+                  data-piece="bishop"
+                  data-action="increase"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <div class="piece-item">
+              <div class="piece-info">
+                <span class="piece-symbol">♘</span>
+                <span class="piece-name">Knight</span>
+                <span class="piece-cost">3 pts</span>
+              </div>
+              <div class="piece-controls">
+                <button
+                  class="quantity-btn"
+                  data-piece="knight"
+                  data-action="decrease"
+                >
+                  -
+                </button>
+                <input
+                  type="number"
+                  class="quantity-input"
+                  id="knight-input"
+                  data-piece="knight"
+                  min="0"
+                  max="31"
+                  value="0"
+                />
+                <button
+                  class="quantity-btn"
+                  data-piece="knight"
+                  data-action="increase"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="piece-category">
+            <h3>Major Pieces</h3>
+            <div class="piece-item">
+              <div class="piece-info">
+                <span class="piece-symbol">♖</span>
+                <span class="piece-name">Rook</span>
+                <span class="piece-cost">5 pts</span>
+              </div>
+              <div class="piece-controls">
+                <button
+                  class="quantity-btn"
+                  data-piece="rook"
+                  data-action="decrease"
+                >
+                  -
+                </button>
+                <input
+                  type="number"
+                  class="quantity-input"
+                  id="rook-input"
+                  data-piece="rook"
+                  min="0"
+                  max="31"
+                  value="0"
+                />
+                <button
+                  class="quantity-btn"
+                  data-piece="rook"
+                  data-action="increase"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <div class="piece-item">
+              <div class="piece-info">
+                <span class="piece-symbol">♕</span>
+                <span class="piece-name">Queen</span>
+                <span class="piece-cost">9 pts</span>
+              </div>
+              <div class="piece-controls">
+                <button
+                  class="quantity-btn"
+                  data-piece="queen"
+                  data-action="decrease"
+                >
+                  -
+                </button>
+                <input
+                  type="number"
+                  class="quantity-input"
+                  id="queen-input"
+                  data-piece="queen"
+                  min="0"
+                  max="31"
+                  value="0"
+                />
+                <button
+                  class="quantity-btn"
+                  data-piece="queen"
+                  data-action="increase"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="selection-summary">
+          <h3>Your Army:</h3>
+          <div id="armySummary" class="army-summary"></div>
+          <button id="confirmArmyBtn" class="confirm-army-btn" disabled>
+            Start Battle
+          </button>
+        </div>
+      </div>
+
+      <!-- Piece Placement Screen -->
+      <div id="placementScreen" class="placement-screen hidden">
+        <div class="placement-header">
+          <h2 id="placementTitle">White Player - Place Your Pieces</h2>
+          <button id="placementHomeBtn" class="home-button">Home</button>
+        </div>
+
+        <div class="placement-info">
+          <p>
+            Place your pieces on your half of the board (rows 5-8 for White,
+            rows 1-4 for Black)
+          </p>
+          <p>
+            Click a piece type below, then click an empty square to place it
+          </p>
+        </div>
+
+        <div class="piece-palette">
+          <div id="availablePieces" class="available-pieces"></div>
+          <button id="finishPlacementBtn" class="finish-placement-btn" disabled>
+            Finish Placement
+          </button>
+        </div>
+
+        <div id="placementBoard" class="chessboard"></div>
+      </div>
+
+      <!-- King Placement Screen -->
+      <div id="kingPlacementScreen" class="king-placement-screen hidden">
+        <div class="placement-header">
+          <h2 id="kingPlacementTitle">White Player - Place Your King</h2>
+          <button id="kingPlacementHomeBtn" class="home-button">Home</button>
+        </div>
+
+        <div class="placement-info">
+          <p>
+            <strong>Important:</strong> Your king cannot be placed in check!
+          </p>
+          <p>
+            Click an empty square in your territory to place your king safely
+          </p>
+        </div>
+
+        <div class="king-info">
+          <div class="king-display">
+            <span id="kingSymbol" class="king-symbol">♔</span>
+            <span class="king-label">Place Your King</span>
+          </div>
+          <button
+            id="finishKingPlacementBtn"
+            class="finish-placement-btn"
+            disabled
+          >
+            Confirm King Placement
+          </button>
+        </div>
+
+        <div id="kingPlacementBoard" class="chessboard"></div>
+      </div>
+
+      <!-- Game Screen -->
+      <div id="gameScreen" class="game-screen hidden">
+        <div class="game-header">
+          <h2>Chess 2</h2>
+          <button id="homeBtn" class="home-button">Home</button>
+        </div>
+        <div id="turnIndicator" class="turn-indicator">White's Turn</div>
+        <div id="chessboard" class="chessboard"></div>
+      </div>
+    </div>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
